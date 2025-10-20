@@ -1,6 +1,6 @@
 import express from 'express'
-import { signup } from '../Controller/regStaff.js';
-import { login } from '../Controller/AuthController.js';
+import { signup } from '../Controller/regStaff.js';          // Signup from regStaff (with role functionality)
+import { login } from '../Controller/AuthController.js';      // Login from AuthController (with email functionality)
 import { getAllProducts, addProduct, deleteProduct, updateProduct, searchProduct } from '../Controller/productController.js';
 import { getSuppliers, updateSupplier, deleteSupplier } from '../Controller/Supplierinfo.js';
 import { getAllStaff, deleteStaff } from '../Controller/manageStaff.js';

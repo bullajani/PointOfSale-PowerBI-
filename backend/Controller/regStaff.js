@@ -72,14 +72,15 @@ export const signup = async (req, res) => {
 
     // Insert new staff member
     const insertUserQuery = `
-      INSERT INTO Staff (Name, Email, Password, Role)
-      VALUES (@Name, @Email, @Password, @Role)
+      INSERT INTO Staff (Name, Email, Password, Role, CreatedAt) 
+      VALUES (@Name, @Email, @Password, @Role, @CreatedAt)
     `;
     const insertUserRequest = pool.request();
     insertUserRequest.input('Name', sql.NVarChar, name);
     insertUserRequest.input('Email', sql.NVarChar, email);
     insertUserRequest.input('Password', sql.NVarChar, hashedPassword);
     insertUserRequest.input('Role', sql.NVarChar, role);
+    insertUserRequest.input('CreatedAt', sql.DateTime, new Date());
 
     await insertUserRequest.query(insertUserQuery);
 

@@ -32,12 +32,34 @@ export const getSuppliers = async (req, res) => {
 // update API 
 
 export const updateSupplier = async (req, res) => {
+  console.log('=== UPDATE SUPPLIER DEBUG ===');
+  console.log('Request body:', req.body);
+  
   const { Supplier, SupplierNumber, NewSupplierName, NewSupplierContact, TotalPayment, PaidAmount } = req.body;
 
   try {
     let pool = await poolPromise;
 
-    await pool.request()
+    // First check if the supplier exists
+    const checkResult = await pool.request()
+      .input('CheckSupplier', sql.NVarChar, Supplier)
+      .input('CheckSupplierNumber', sql.NVarChar, SupplierNumber)
+      .query(`
+        SELECT COUNT(*) as count FROM Products 
+        WHERE Supplier = @CheckSupplier AND SupplierNumber = @CheckSupplierNumber
+      `);
+
+    console.log('Records found:', checkResult.recordset[0].count);
+
+    if (checkResult.recordset[0].count === 0) {
+      return res.status(404).json({ 
+        success: false, 
+        message: 'Supplier not found in database' 
+      });
+    }
+
+    // Perform the update
+    const result = await pool.request()
       .input('Supplier', sql.NVarChar, Supplier)
       .input('SupplierNumber', sql.NVarChar, SupplierNumber)
       .input('NewSupplierName', sql.NVarChar, NewSupplierName)
@@ -51,13 +73,30 @@ export const updateSupplier = async (req, res) => {
           SupplierNumber = @NewSupplierContact,
           TotalPayment = @TotalPayment,
           PaidAmount = @PaidAmount
-        WHERE Supplier = @SupplierName AND SupplierNumber = @SupplierContact
+        WHERE Supplier = @Supplier AND SupplierNumber = @SupplierNumber
       `);
 
-    res.json({ message: 'Supplier updated successfully' });
+    console.log('Update result - Rows affected:', result.rowsAffected[0]);
+
+    // Check if update was successful
+    if (result.rowsAffected[0] > 0) {
+      res.json({ 
+        success: true, 
+        message: `Successfully updated ${result.rowsAffected[0]} records` 
+      });
+    } else {
+      res.status(400).json({ 
+        success: false, 
+        message: 'No records were updated - supplier may not exist' 
+      });
+    }
   } catch (error) {
     console.error('Error updating supplier:', error);
-    res.status(500).json({ message: 'Error updating supplier data' });
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error updating supplier data',
+      error: error.message
+    });
   }
 };
 

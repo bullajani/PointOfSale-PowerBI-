@@ -13,6 +13,8 @@ const Products = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [editing, setEditing] = useState(null);
   const [showColumnMenu, setShowColumnMenu] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [productsPerPage] = useState(15);
   const [visibleColumns, setVisibleColumns] = useState({
     no: true,
     productName: true,
@@ -33,6 +35,12 @@ const Products = () => {
 
   const columnMenuRef = useRef(null);
 
+  // Calculate pagination values
+  const indexOfLastProduct = currentPage * productsPerPage;
+  const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
+  const currentProducts = filteredProducts.slice(indexOfFirstProduct, indexOfLastProduct);
+  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+
   useEffect(() => {
     fetchProducts();
   }, []);
@@ -49,6 +57,7 @@ const Products = () => {
       );
       setFilteredProducts(filtered);
     }
+    setCurrentPage(1); // Reset to first page when searching
   }, [searchTerm, products]);
 
   const fetchProducts = async () => {
@@ -106,9 +115,9 @@ const Products = () => {
     
     const headers = allHeaders.filter((header, index) => visibleColumns[columnKeys[index]]);
     
-    const rows = filteredProducts.map((product, rowIndex) => {
+    const rows = currentProducts.map((product, rowIndex) => {
       const allData = [
-        rowIndex + 1,
+        indexOfFirstProduct + rowIndex + 1,
         product.ProductName,
         product.Category,
         product.Price,
@@ -136,7 +145,7 @@ const Products = () => {
     
     const headers = allHeaders.filter((header, index) => visibleColumns[columnKeys[index]]);
     
-    const rows = filteredProducts.map((product, rowIndex) => {
+    const rows = currentProducts.map((product, rowIndex) => {
       const allData = [
         rowIndex + 1,
         product.ProductName,
@@ -170,7 +179,7 @@ const Products = () => {
     
     const headers = allHeaders.filter((header, index) => visibleColumns[columnKeys[index]]);
     
-    const rows = filteredProducts.map((product, rowIndex) => {
+    const rows = currentProducts.map((product, rowIndex) => {
       const allData = [
         rowIndex + 1,
         product.ProductName,
@@ -202,7 +211,7 @@ const Products = () => {
     
     const headers = [allHeaders.filter((header, index) => visibleColumns[columnKeys[index]])];
     
-    const rows = filteredProducts.map((product, rowIndex) => {
+    const rows = currentProducts.map((product, rowIndex) => {
       const allData = [
         rowIndex + 1,
         product.ProductName,
@@ -263,7 +272,7 @@ const Products = () => {
             <tbody>
     `;
 
-    filteredProducts.forEach((product, rowIndex) => {
+    currentProducts.forEach((product, rowIndex) => {
       const allData = [
         rowIndex + 1,
         product.ProductName,
@@ -306,6 +315,22 @@ const Products = () => {
 
   const toggleColumnMenu = () => {
     setShowColumnMenu(prev => !prev);
+  };
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
+
+  const handlePrevious = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
   };
 
   return (
@@ -432,15 +457,14 @@ const Products = () => {
                   {visibleColumns.supplierNumber && <th>Supplier# ↑↓</th>}
                   {visibleColumns.productBrand && <th>Product Brand ↑↓</th>}
                   {visibleColumns.description && <th>Description ↑↓</th>}
-                  {visibleColumns.actions && <th>Edit ↑↓</th>}
-                  {visibleColumns.actions && <th>Delete ↑↓</th>}
+                  {visibleColumns.actions && <th>Actions ↑↓</th>}
                 </tr>
               </thead>
               <tbody>
-                {filteredProducts.map((product, index) => (
+                {currentProducts.map((product, index) => (
                   editing === product.ProductID ? (
                     <tr key={product.ProductID} className="edit-row">
-                      {visibleColumns.no && <td>{index + 1}</td>}
+                      {visibleColumns.no && <td>{indexOfFirstProduct + index + 1}</td>}
                       {visibleColumns.productName && <td><input name="ProductName" value={formData.ProductName} onChange={handleChange} /></td>}
                       {visibleColumns.category && <td><input name="Category" value={formData.Category} onChange={handleChange} /></td>}
                       {visibleColumns.price && <td><input name="Price" type="number" value={formData.Price} onChange={handleChange} /></td>}
@@ -452,17 +476,13 @@ const Products = () => {
                       {visibleColumns.actions && (
                         <td>
                           <button className="save-btn" onClick={handleUpdate}>✓</button>
-                        </td>
-                      )}
-                      {visibleColumns.actions && (
-                        <td>
                           <button className="cancel-btn" onClick={cancelEdit}>✗</button>
                         </td>
                       )}
                     </tr>
                   ) : (
                     <tr key={product.ProductID}>
-                      {visibleColumns.no && <td>{index + 1}</td>}
+                      {visibleColumns.no && <td>{indexOfFirstProduct + index + 1}</td>}
                       {visibleColumns.productName && <td>{product.ProductName}</td>}
                       {visibleColumns.category && <td>{product.Category}</td>}
                       {visibleColumns.price && <td>{product.Price}</td>}
@@ -474,10 +494,6 @@ const Products = () => {
                       {visibleColumns.actions && (
                         <td>
                           <button className="edit-btn" onClick={() => startEdit(product)}>✎</button>
-                        </td>
-                      )}
-                      {visibleColumns.actions && (
-                        <td>
                           <button className="delete-btn" onClick={() => deleteProduct(product.ProductID)}>🗑</button>
                         </td>
                       )}
@@ -491,12 +507,29 @@ const Products = () => {
           {/* Footer */}
           <div className="table-footer">
             <div className="entries-info">
-              Showing 1 to {filteredProducts.length} of {filteredProducts.length} entries
+              Showing {indexOfFirstProduct + 1} to {Math.min(indexOfLastProduct, filteredProducts.length)} of {filteredProducts.length} entries
             </div>
             <div className="pagination">
-              <button className="pagination-btn">Previous</button>
-              <button className="pagination-btn active">1</button>
-              <button className="pagination-btn">Next</button>
+              <button 
+                className="pagination-btn" 
+                onClick={handlePrevious}
+                disabled={currentPage === 1}
+              >
+                Previous
+              </button>
+              
+              {/* Current page display */}
+              <span className="page-info">
+                Page {currentPage} of {totalPages}
+              </span>
+              
+              <button 
+                className="pagination-btn" 
+                onClick={handleNext}
+                disabled={currentPage === totalPages}
+              >
+                Next
+              </button>
             </div>
           </div>
         </div>

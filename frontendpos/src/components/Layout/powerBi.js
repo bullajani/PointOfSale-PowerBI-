@@ -83,7 +83,15 @@ const PowerBI = () => {
             {/* PowerBI Iframe Container */}
             <div className="iframe-container">
               <div className="iframe-wrapper">
-               <iframe title="FYPEXHIBITION" width="1140" height="541.25" src="https://app.powerbi.com/reportEmbed?reportId=b3e18ed6-3c51-48fd-875a-ce8984d242d4&autoAuth=true&ctid=b853cd98-2488-4155-8389-5d5b880a5324" frameborder="0" allowFullScreen="true"></iframe>
+                <iframe 
+                  title="ExhibitionDasboard" 
+                  width="1140" 
+                  height="541.25" 
+                  src="https://app.powerbi.com/reportEmbed?reportId=93d889bc-fc26-4e36-8325-93e7e41c9e65&autoAuth=true&ctid=b853cd98-2488-4155-8389-5d5b880a5324" 
+                  frameBorder="0" 
+                  allowFullScreen="true"
+                  className="powerbi-iframe"
+                ></iframe>
               </div>
             </div>
 

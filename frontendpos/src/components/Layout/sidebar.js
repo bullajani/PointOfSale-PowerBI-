@@ -14,7 +14,7 @@ export default function Sidebar() {
 
   const menuItems = [
     { path: '/signup', label: 'Staff Registration', icon: '👥' },
-    { path: '/', label: 'Dashboard', icon: '📊' },
+    // { path: '/', label: 'Dashboard', icon: '📊' },
     { path: '/products', label: 'My Products', icon: '📦' },
     { path: '/order-List', label: 'Order List', icon: '📋' },
     { path: '/add-product', label: 'Add New Product', icon: '➕' },

@@ -170,7 +170,7 @@ select * from Products;
 
 select * from Orders;
 
-select * from Categories;
+select * from Categories where CategoryName ='Makeup';
 
 select * from OrderItems;
 

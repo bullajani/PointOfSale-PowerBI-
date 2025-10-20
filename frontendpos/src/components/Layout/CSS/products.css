@@ -272,7 +272,7 @@
 /* Modern Table */
 .table-wrapper {
   overflow-x: auto;
-  margin: 0 40px 30px 40px;
+  /* margin: 0 40px 30px 40px; */
   border: 1px solid #e2e8f0;
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
@@ -521,7 +521,7 @@
   }
   
   .table-wrapper {
-    margin: 0 25px 25px 25px;
+    /* margin: 0 25px 25px 25px; */
   }
   
   .table-footer {
